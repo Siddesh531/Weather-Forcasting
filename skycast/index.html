@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>SkyCast — 7-Day Weather Forecast</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet"/>
+<link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+<div class="sky-bg"></div>
+<div class="stars" id="stars"></div>
+<div class="cloud-layer" id="clouds"></div>
+
+<div class="page">
+  <nav>
+    <div class="logo">
+      <span class="logo-icon">🌤</span>
+      SkyCast
+    </div>
+    <div class="nav-unit-toggle">
+      <button class="unit-btn active" id="btnC" onclick="setUnit('C')">°C</button>
+      <button class="unit-btn" id="btnF" onclick="setUnit('F')">°F</button>
+    </div>
+  </nav>
+
+  <div class="search-section">
+    <h1 class="search-tagline">Know your sky,<br><em>before you step outside.</em></h1>
+    <p class="search-sub">Real-time 7-day forecast</p>
+    <div class="search-box">
+      <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="#4a7a9b" style="width:18px;height:18px;flex-shrink:0;margin-right:4px">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+      </svg>
+      <input type="text" id="cityInput" placeholder="Enter City Name"/>
+      <button class="search-btn" onclick="searchCity()">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M21 21l-4.35-4.35M17 11A6 6 0 1 1 5 11a6 6 0 0 1 12 0z"/>
+        </svg>
+        Search
+      </button>
+    </div>
+    
+  </div>
+
+  <div class="status" id="status"></div>
+
+  <!-- Current hero -->
+  <div class="current-hero" id="currentHero">
+    <div class="hero-grid">
+      <div>
+        <div class="hero-location">
+          <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" fill="currentColor" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg>
+          <span id="heroCountry">—</span>
+        </div>
+        <div class="hero-city" id="heroCity">—</div>
+        <div class="hero-date" id="heroDate">—</div>
+        <div class="hero-stats">
+          <div class="hstat">
+            <span class="hstat-label">Feels like</span>
+            <span class="hstat-val" id="hFeels">—</span>
+          </div>
+          <div class="hstat">
+            <span class="hstat-label">Humidity</span>
+            <span class="hstat-val" id="hHumid">—</span>
+          </div>
+          <div class="hstat">
+            <span class="hstat-label">Wind</span>
+            <span class="hstat-val" id="hWind">—</span>
+          </div>
+          <div class="hstat">
+            <span class="hstat-label">Pressure</span>
+            <span class="hstat-val" id="hPressure">—</span>
+          </div>
+          <div class="hstat">
+            <span class="hstat-label">Visibility</span>
+            <span class="hstat-val" id="hVis">—</span>
+          </div>
+        </div>
+      </div>
+      <div class="hero-right">
+        <div class="hero-icon" id="heroIcon">—</div>
+        <div class="hero-temp" id="heroTemp">—</div>
+        <div class="hero-desc" id="heroDesc">—</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Condition bars -->
+  <div class="condition-bars" id="condBars">
+    <div class="cbar-card">
+      <div class="cbar-label">UV Index</div>
+      <div class="cbar-val" id="uvVal">—</div>
+      <div class="bar-track"><div class="bar-fill" id="uvBar" style="background:#ffb74d;width:0%"></div></div>
+    </div>
+    <div class="cbar-card">
+      <div class="cbar-label">Precipitation Prob.</div>
+      <div class="cbar-val" id="rainVal">—</div>
+      <div class="bar-track"><div class="bar-fill" id="rainBar" style="background:#4fc3f7;width:0%"></div></div>
+    </div>
+    <div class="cbar-card">
+      <div class="cbar-label">Cloud Cover</div>
+      <div class="cbar-val" id="cloudVal">—</div>
+      <div class="bar-track"><div class="bar-fill" id="cloudBar" style="background:#81d4fa;width:0%"></div></div>
+    </div>
+  </div>
+
+  <!-- Sunrise/Sunset bar -->
+  <div class="sun-bar" id="sunBar">
+    <div class="sun-time">
+      <div class="sun-time-label">☀️ Sunrise</div>
+      <div class="sun-time-val" id="sunriseVal">—</div>
+    </div>
+    <svg class="sun-arc" viewBox="0 0 200 55" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M10 50 Q100 -10 190 50" stroke="rgba(255,183,77,0.25)" stroke-width="2" fill="none"/>
+      <path d="M10 50 Q100 -10 190 50" stroke="#ffb74d" stroke-width="2" fill="none"
+            stroke-dasharray="300" stroke-dashoffset="150" id="sunArcPath"/>
+      <circle r="6" fill="#ffb74d" id="sunDot">
+        <animateMotion dur="2s" repeatCount="1" fill="freeze" id="sunAnim">
+          <mpath href="#sunPathDef"/>
+        </animateMotion>
+      </circle>
+    </svg>
+    <div class="sun-time">
+      <div class="sun-time-label">🌇 Sunset</div>
+      <div class="sun-time-val" id="sunsetVal">—</div>
+    </div>
+  </div>
+
+  <!-- 7-day forecast -->
+  <div class="forecast-section" id="forecastSection">
+    <div class="section-title">7-Day Forecast</div>
+    <div class="forecast-grid" id="forecastGrid"></div>
+    <div class="detail-panel" id="detailPanel"></div>
+  </div>
+
+  <!-- Extra cards -->
+  <div class="extras-grid" id="extrasGrid">
+    <div class="extra-card">
+      <div class="extra-icon">💧</div>
+      <div class="extra-label">Dew Point</div>
+      <div class="extra-val" id="eDew">—</div>
+    </div>
+    <div class="extra-card">
+      <div class="extra-icon">🌬️</div>
+      <div class="extra-label">Wind Gusts</div>
+      <div class="extra-val" id="eGusts">—</div>
+    </div>
+    <div class="extra-card">
+      <div class="extra-icon">⬇️</div>
+      <div class="extra-label">Surface Pressure</div>
+      <div class="extra-val" id="ePressure">—</div>
+    </div>
+    <div class="extra-card">
+      <div class="extra-icon">🌡️</div>
+      <div class="extra-label">Apparent Temp</div>
+      <div class="extra-val" id="eApparent">—</div>
+    </div>
+    <div class="extra-card">
+      <div class="extra-icon">🌧️</div>
+      <div class="extra-label">Precipitation</div>
+      <div class="extra-val" id="ePrecip">—</div>
+    </div>
+    <div class="extra-card">
+      <div class="extra-icon">☁️</div>
+      <div class="extra-label">Cloud Cover</div>
+      <div class="extra-val" id="eCloud">—</div>
+    </div>
+  </div>
+
+  <footer>
+    Data from <a href="https://open-meteo.com" target="_blank">Open-Meteo</a> &amp; <a href="https://nominatim.openstreetmap.org" target="_blank">Nominatim</a> · Free &amp; open source · No API key required
+  </footer>
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>
